@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPI Tracker</title>
+  <meta name="description" content="Import your bank or UPI statement (PDF or CSV) and see where your money goes. Your files never leave your device.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">₹</span>
+      <div>
+        <h1>UPI Tracker</h1>
+        <p class="privacy">🔒 Statements are read on this device only — nothing is uploaded.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnAdd" class="ghost" type="button">+ Add manually</button>
+      <button id="btnImport" class="primary" type="button">Import statement</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="overview" class="active">Overview</button>
+    <button role="tab" data-tab="transactions">Transactions</button>
+    <button role="tab" data-tab="payees">Payees</button>
+    <button role="tab" data-tab="data">Data</button>
+  </nav>
+
+  <main>
+    <section id="empty" class="empty" hidden>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose statement files">
+        <div class="dz-icon">📄</div>
+        <h2>Drop your statement here</h2>
+        <p>PDF or CSV from your bank (or PhonePe / Paytm / Google Pay). You can pick several files at once.</p>
+        <button class="primary" type="button" id="btnImport2">Choose files</button>
+        <ul class="hints">
+          <li>Every transaction keeps the <b>date it was made</b> (and time, when the statement has it).</li>
+          <li>Password-protected PDF? You'll be asked for the password.</li>
+          <li>CSV/Excel-exported statements are the most reliable.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="tab-overview" class="panel"></section>
+
+    <section id="tab-transactions" class="panel" hidden>
+      <div class="filters card">
+        <input id="fQ" type="search" placeholder="Search payee, note, UPI ref…" aria-label="Search">
+        <label>From <input id="fFrom" type="date"></label>
+        <label>To <input id="fTo" type="date"></label>
+        <select id="fCat" aria-label="Category"></select>
+        <select id="fType" aria-label="Type">
+          <option value="all">Paid &amp; received</option>
+          <option value="debit">Paid only</option>
+          <option value="credit">Received only</option>
+        </select>
+        <select id="fMode" aria-label="Mode">
+          <option value="all">All modes</option>
+          <option value="UPI">UPI only</option>
+          <option value="Other">Non-UPI</option>
+        </select>
+        <button id="fReset" class="ghost" type="button">Reset</button>
+      </div>
+      <div id="txSummary" class="summary-line"></div>
+      <div id="txList"></div>
+    </section>
+
+    <section id="tab-payees" class="panel" hidden>
+      <div class="filters card">
+        <input id="pQ" type="search" placeholder="Search payees…" aria-label="Search payees">
+        <label class="check"><input id="pUntagged" type="checkbox"> Needs tagging only</label>
+      </div>
+      <p class="note">Tag a payee once (e.g. “Ramesh Kumar → Auto / Cab Driver”) and every past and future payment to them is categorised.</p>
+      <div id="payeeList"></div>
+    </section>
+
+    <section id="tab-data" class="panel" hidden></section>
+  </main>
+
+  <input id="file" type="file" accept=".csv,.tsv,.txt,.pdf,application/pdf,text/csv" multiple hidden>
+  <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+
+  <!-- Import preview -->
+  <dialog id="importDlg">
+    <form method="dialog" class="dlg">
+      <h2>Review import</h2>
+      <div id="importBody"></div>
+      <div class="dlg-actions">
+        <button type="button" data-cancel class="ghost">Cancel</button>
+        <button id="importConfirm" value="ok" class="primary">Add to my tracker</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CSV column mapping -->
+  <dialog id="mapDlg">
+    <form method="dialog" class="dlg">
+      <h2>Which column is which?</h2>
+      <p class="note">I couldn't recognise this file's layout automatically. Tell me what each column holds. Date and either Amount or Debit/Credit are required.</p>
+      <label class="check">First data row is row <input id="mapStart" type="number" min="1" value="2" style="width:4.5rem"></label>
+      <div id="mapTable" class="scroll"></div>
+      <p id="mapErr" class="error" hidden></p>
+      <div class="dlg-actions">
+        <button type="button" data-cancel class="ghost">Cancel</button>
+        <button id="mapConfirm" value="ok" class="primary">Use this mapping</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- PDF password -->
+  <dialog id="pwDlg">
+    <form method="dialog" class="dlg">
+      <h2>PDF password</h2>
+      <p class="note" id="pwMsg">This statement is password-protected. Banks often use your date of birth or part of your phone number. The password is only used on this device.</p>
+      <input id="pwInput" type="password" autocomplete="off" placeholder="Password">
+      <div class="dlg-actions">
+        <button type="button" data-cancel class="ghost">Cancel</button>
+        <button id="pwConfirm" value="ok" class="primary">Open</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Manual entry -->
+  <dialog id="addDlg">
+    <form id="addForm" method="dialog" class="dlg">
+      <h2>Add a payment</h2>
+      <div class="grid2">
+        <label>Date made <input id="aDate" type="date" required></label>
+        <label>Time (optional) <input id="aTime" type="time"></label>
+        <label>Paid to / received from <input id="aPayee" type="text" required maxlength="80" placeholder="e.g. Sharma General Store"></label>
+        <label>Amount (₹) <input id="aAmount" type="number" step="0.01" min="0.01" required></label>
+        <label>Type
+          <select id="aType"><option value="debit">Paid</option><option value="credit">Received</option></select>
+        </label>
+        <label>Category <select id="aCat"></select></label>
+      </div>
+      <label>Note (optional) <input id="aNote" type="text" maxlength="120"></label>
+      <div class="dlg-actions">
+        <button type="button" data-cancel class="ghost">Cancel</button>
+        <button id="aSave" value="ok" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="dragVeil" hidden>Drop to import</div>
+
+  <script src="lib/pdf.min.js"></script>
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
