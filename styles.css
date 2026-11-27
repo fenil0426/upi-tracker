@@ -167,6 +167,42 @@ dialog::backdrop { background: rgba(10,15,20,.55); }
 .pill { display: block; width: max-content; margin: 3px 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 1px 8px; border-radius: 99px; }
 .pill.debit { background: var(--debit); color: #fff; }
 .pill.credit { background: var(--credit); color: #fff; }
+/* month check, savings */
+:root { --bad: #dc2626; --good: #16a34a; --bad-bg: #fde8e8; --good-bg: #e2f6e9; }
+@media (prefers-color-scheme: dark) { :root { --bad: #f87171; --good: #4ade80; --bad-bg: #3a1717; --good-bg: #12301d; } }
+.bad-t { color: var(--bad); } .good-t { color: var(--good); }
+.card + .card, .banner + .card { margin-top: 14px; }
+.ctrls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ctrls label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+.ctrls select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+.verdict { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 12px; }
+.verdict .light { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px color-mix(in srgb, var(--muted) 25%, transparent); }
+.verdict.bad { background: var(--bad-bg); border-color: var(--bad); }
+.verdict.bad .light { background: var(--bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 30%, transparent); }
+.verdict.good { background: var(--good-bg); border-color: var(--good); }
+.verdict.good .light { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 30%, transparent); }
+.card h4 { margin: 14px 0 6px; font-size: 13.5px; color: var(--muted); }
+.gaps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gaps li { font-size: 14px; }
+.chip { display: inline-block; min-width: 64px; text-align: center; font-weight: 700; font-size: 12.5px; padding: 1px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.chip.bad { background: var(--bad); color: #fff; } .chip.good { background: var(--good); color: #fff; }
+@media (prefers-color-scheme: dark) { .chip.bad, .chip.good { color: #101820; } }
+.tip { background: var(--brand-soft); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin: 10px 0 0; }
+.mchip { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 99px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.mchip.bad { background: var(--bad); color: #fff; } .mchip.good { background: var(--good); color: #fff; } .mchip.flat { background: var(--line); color: var(--muted); } .mchip.none { color: var(--muted); }
+@media (prefers-color-scheme: dark) { .mchip.bad, .mchip.good { color: #101820; } }
+.save { border-left: 5px solid var(--credit); }
+.save h3 { margin-bottom: 6px; } .save h3 .sub { font-weight: 400; color: var(--muted); font-size: 13px; }
+.saverow { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.saverow label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.saverow input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); width: 170px; }
+.tiles.inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.tiles.inner .label { color: var(--muted); font-size: 12.5px; } .tiles.inner b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.meter { height: 12px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+.meter span { display: block; height: 100%; border-radius: 99px; } .meter .good { background: var(--good); } .meter .warn { background: #d97706; } .meter .bad { background: var(--bad); }
+.coverage { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--muted); font-size: 13.5px; }
+.coverage b { color: var(--text); }
+.gaps li .x-src { margin-left: 8px; padding: 2px 10px; font-size: 12px; }
 .pill.self { background: var(--muted); color: #fff; }
 .tx tr.row-self td:first-child { box-shadow: inset 4px 0 0 var(--muted); }
 .tx .amt.self { color: var(--muted); }
